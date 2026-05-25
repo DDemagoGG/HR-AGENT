@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Новая вакансия{% endblock %}
+{% block head %}
+<style>
+  .tag-input-wrap { display:flex; flex-wrap:wrap; gap:.4rem; padding:.4rem .6rem;
+    border:1px solid #d1d5db; border-radius:6px; background:#fff; cursor:text; }
+  .tag-input-wrap:focus-within { outline:2px solid #2563eb; border-color:transparent; }
+  .tag { display:inline-flex; align-items:center; gap:.3rem; background:#dbeafe;
+    color:#1e40af; border-radius:999px; padding:.15rem .6rem; font-size:.85rem; }
+  .tag button { background:none; border:none; cursor:pointer; color:#1e40af;
+    font-size:.9rem; line-height:1; padding:0; }
+  .tag-real-input { border:none; outline:none; font-size:.9rem; min-width:120px;
+    flex:1; font-family:inherit; }
+</style>
+{% endblock %}
+{% block content %}
+<div style="max-width:640px; margin:0 auto;">
+  <h1 style="font-size:1.4rem; margin-bottom:1.2rem;">Новая вакансия</h1>
+
+  {% if errors %}
+  <div class="alert alert-error">Пожалуйста, исправьте ошибки в форме.</div>
+  {% endif %}
+
+  <div class="card">
+    <form id="vacancy-form">
+      <div class="form-group">
+        <label for="title">Название позиции *</label>
+        <input type="text" id="title" name="title" value="{{ form.title }}" required>
+        {% if errors.title %}<p class="field-error">{{ errors.title }}</p>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Обязательные навыки *</label>
+        <div class="tag-input-wrap" data-field="required_skills">
+          {% for s in form.required_skills %}<span class="tag">{{ s }}<button type="button" onclick="removeTag(this)">×</button></span>{% endfor %}
+          <input class="tag-real-input" placeholder="Введите и нажмите Enter">
+        </div>
+        {% if errors.required_skills %}<p class="field-error">{{ errors.required_skills }}</p>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Важные навыки *</label>
+        <div class="tag-input-wrap" data-field="important_skills">
+          {% for s in form.important_skills %}<span class="tag">{{ s }}<button type="button" onclick="removeTag(this)">×</button></span>{% endfor %}
+          <input class="tag-real-input" placeholder="Введите и нажмите Enter">
+        </div>
+        {% if errors.important_skills %}<p class="field-error">{{ errors.important_skills }}</p>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Желательные навыки *</label>
+        <div class="tag-input-wrap" data-field="nice_to_have_skills">
+          {% for s in form.nice_to_have_skills %}<span class="tag">{{ s }}<button type="button" onclick="removeTag(this)">×</button></span>{% endfor %}
+          <input class="tag-real-input" placeholder="Введите и нажмите Enter">
+        </div>
+        {% if errors.nice_to_have_skills %}<p class="field-error">{{ errors.nice_to_have_skills }}</p>{% endif %}
+      </div>
+
+      <div class="form-group">
+        <label>Обязанности *</label>
+        <div class="tag-input-wrap" data-field="responsibilities">
+          {% for s in form.responsibilities %}<span class="tag">{{ s }}<button type="button" onclick="removeTag(this)">×</button></span>{% endfor %}
+          <input class="tag-real-input" placeholder="Введите и нажмите Enter">
+        </div>
+        {% if errors.responsibilities %}<p class="field-error">{{ errors.responsibilities }}</p>{% endif %}
+      </div>
+
+      <div class="form-group" style="max-width:200px;">
+        <label for="min_exp">Минимальный опыт (лет) *</label>
+        <input type="number" id="min_exp" name="min_experience_years"
+               value="{{ form.min_experience_years if form.min_experience_years is not none else '' }}"
+               min="0" required>
+        {% if errors.min_experience_years %}<p class="field-error">{{ errors.min_experience_years }}</p>{% endif %}
+      </div>
+
+      <div id="form-error" class="alert alert-error" style="display:none;"></div>
+
+      <div style="display:flex; gap:.7rem; margin-top:1.2rem;">
+        <button type="submit" class="btn btn-primary">Создать вакансию</button>
+        <a href="/vacancies" class="btn btn-secondary">Отмена</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Tag input logic
+  document.querySelectorAll('.tag-input-wrap').forEach(wrap => {
+    const inp = wrap.querySelector('.tag-real-input');
+    inp.addEventListener('keydown', e => {
+      if ((e.key === 'Enter' || e.key === ',') && inp.value.trim()) {
+        e.preventDefault();
+        addTag(wrap, inp.value.trim());
+        inp.value = '';
+      }
+      if (e.key === 'Backspace' && !inp.value) {
+        const tags = wrap.querySelectorAll('.tag');
+        if (tags.length) tags[tags.length - 1].remove();
+      }
+    });
+    wrap.addEventListener('click', () => inp.focus());
+  });
+
+  function addTag(wrap, text) {
+    const tag = document.createElement('span');
+    tag.className = 'tag';
+    tag.innerHTML = `${text}<button type="button" onclick="removeTag(this)">×</button>`;
+    wrap.insertBefore(tag, wrap.querySelector('.tag-real-input'));
+  }
+
+  function removeTag(btn) { btn.closest('.tag').remove(); }
+
+  function getTagValues(field) {
+    return [...document.querySelector(`[data-field="${field}"]`)
+      .querySelectorAll('.tag')]
+      .map(t => t.childNodes[0].textContent.trim())
+      .filter(Boolean);
+  }
+
+  document.getElementById('vacancy-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const errBox = document.getElementById('form-error');
+    errBox.style.display = 'none';
+
+    const payload = {
+      title: document.getElementById('title').value.trim(),
+      required_skills: getTagValues('required_skills'),
+      important_skills: getTagValues('important_skills'),
+      nice_to_have_skills: getTagValues('nice_to_have_skills'),
+      responsibilities: getTagValues('responsibilities'),
+      min_experience_years: parseInt(document.getElementById('min_exp').value, 10),
+    };
+
+    if (!payload.important_skills.length) {
+      errBox.textContent = 'Укажите хотя бы один важный навык';
+      errBox.style.display = 'block';
+      return;
+    }
+    if (!payload.nice_to_have_skills.length) {
+      errBox.textContent = 'Укажите хотя бы один желательный навык';
+      errBox.style.display = 'block';
+      return;
+    }
+
+    const res = await fetch('/vacancies', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      window.location.href = data.redirect_url;
+    } else {
+      const fields = data?.error?.details?.fields ?? {};
+      const msgs = Object.values(fields).join('; ') || data?.error?.message || 'Ошибка';
+      errBox.textContent = msgs;
+      errBox.style.display = 'block';
+    }
+  });
+</script>
+{% endblock %}

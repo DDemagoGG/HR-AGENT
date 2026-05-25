@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Отклики — {{ vacancy.title }}{% endblock %}
+{% block head %}
+<style>
+  .accordion-header {
+    display:flex; justify-content:space-between; align-items:center;
+    cursor:pointer; padding:.9rem 1rem; user-select:none;
+  }
+  .accordion-header:hover { background:#f9fafb; }
+  .accordion-body { display:none; padding:.2rem 1rem 1rem; border-top:1px solid #e5e7eb; }
+  .accordion-body.open { display:block; }
+  .accordion-item { border:1px solid #e5e7eb; border-radius:8px; margin-bottom:.6rem; overflow:hidden; background:#fff; }
+  .chevron { transition:transform .2s; font-size:.8rem; color:#9ca3af; }
+  .chevron.open { transform:rotate(180deg); }
+  .meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:.5rem .8rem; font-size:.88rem; margin-bottom:.8rem; }
+  .meta-label { color:#6b7280; }
+</style>
+{% endblock %}
+{% block content %}
+<div style="margin-bottom:1.2rem;">
+  <p style="color:#6b7280; font-size:.85rem; margin-bottom:.3rem;">
+    <a href="/vacancies/{{ vacancy.id }}">← {{ vacancy.title }}</a>
+  </p>
+  <h1 style="font-size:1.4rem;">Отклики</h1>
+</div>
+
+{% if applications %}
+{% for app in applications %}
+{% set r = app.analysis_result %}
+<div class="accordion-item">
+  <div class="accordion-header" onclick="toggle(this)">
+    <div style="display:flex; align-items:center; gap:.8rem; flex:1; min-width:0;">
+      <div style="min-width:0;">
+        <span style="font-weight:600;">{{ r.candidate_full_name }}</span>
+        <span style="color:#6b7280; font-size:.85rem; margin-left:.5rem;">
+          опыт: {{ r.candidate_total_experience_years }} лет
+        </span>
+      </div>
+      <div style="display:flex; gap:.4rem; flex-wrap:wrap; margin-left:auto; margin-right:.8rem;">
+        <span class="badge badge-blue">{{ r.rating }} / 100</span>
+        {% if r.red_flags_count > 0 %}
+        <span class="badge badge-red">⚑ {{ r.red_flags_count }}</span>
+        {% else %}
+        <span class="badge badge-green">✓ Нет флагов</span>
+        {% endif %}
+      </div>
+    </div>
+    <span class="chevron">▼</span>
+  </div>
+
+  <div class="accordion-body">
+    <p style="font-size:.8rem; color:#6b7280; margin-bottom:.8rem;">
+      Дата отклика: {{ app.created_at.strftime("%d.%m.%Y %H:%M") }}
+    </p>
+
+    <p style="margin-bottom:.8rem; line-height:1.6;">{{ r.short_description }}</p>
+
+    <div class="meta-grid">
+      <div><span class="meta-label">Опыт:</span> {{ r.candidate_total_experience_years }} лет</div>
+      <div><span class="meta-label">Контакты:</span> {{ r.candidate_contacts }}</div>
+      <div><span class="meta-label">Образование:</span> {{ r.candidate_education }}</div>
+    </div>
+
+    {% if r.skills %}
+    <p style="font-size:.8rem; color:#6b7280; margin-bottom:.4rem;">НАВЫКИ ИЗ ВАКАНСИИ</p>
+    <div style="display:flex; flex-wrap:wrap; gap:.3rem; margin-bottom:.8rem;">
+      {% for s in r.skills %}<span class="badge badge-blue">{{ s }}</span>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if r.same_experience %}
+    <p style="font-size:.8rem; color:#6b7280; margin-bottom:.4rem;">АНАЛОГИЧНЫЙ ОПЫТ</p>
+    <ul style="padding-left:1.1rem; margin-bottom:.8rem; line-height:1.7; font-size:.9rem;">
+      {% for e in r.same_experience %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if r.similar_experience %}
+    <p style="font-size:.8rem; color:#6b7280; margin-bottom:.4rem;">СХОЖИЙ ОПЫТ</p>
+    <ul style="padding-left:1.1rem; margin-bottom:.8rem; line-height:1.7; font-size:.9rem;">
+      {% for e in r.similar_experience %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if r.red_flags %}
+    <p style="font-size:.8rem; color:#dc2626; margin-bottom:.4rem;">КРАСНЫЕ ФЛАГИ</p>
+    <ul style="padding-left:1.1rem; margin-bottom:.8rem; line-height:1.7; font-size:.9rem; color:#991b1b;">
+      {% for f in r.red_flags %}<li>{{ f }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
+    <div style="margin-top:.6rem;">
+      <a href="/applications/{{ app.id }}/resume" class="btn btn-secondary" style="font-size:.85rem;">
+        Скачать резюме
+      </a>
+    </div>
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="card" style="text-align:center; color:#6b7280;">
+  <p>Обработанных откликов пока нет.</p>
+</div>
+{% endif %}
+
+<script>
+  function toggle(header) {
+    const body = header.nextElementSibling;
+    const chevron = header.querySelector('.chevron');
+    body.classList.toggle('open');
+    chevron.classList.toggle('open');
+  }
+</script>
+{% endblock %}

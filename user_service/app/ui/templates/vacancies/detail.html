@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ vacancy.title }}{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:1.2rem;">
+  <div>
+    <p style="color:#6b7280; font-size:.85rem; margin-bottom:.3rem;">
+      <a href="/vacancies">← Все вакансии</a>
+    </p>
+    <h1 style="font-size:1.4rem;">{{ vacancy.title }}</h1>
+    <p style="color:#6b7280; font-size:.85rem; margin-top:.3rem;">
+      Создана {{ vacancy.created_at.strftime("%d.%m.%Y %H:%M") }}
+    </p>
+  </div>
+  <div style="display:flex; gap:.6rem; margin-top:.4rem;">
+    <a href="/vacancies/{{ vacancy.id }}/applications" class="btn btn-primary">Отклики</a>
+    <form method="post" action="/vacancies/{{ vacancy.id }}/delete"
+          onsubmit="return confirm('Удалить вакансию?')">
+      <button type="submit" class="btn btn-danger">Удалить</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.2rem;">
+    <div>
+      <p style="font-size:.8rem; color:#6b7280; margin-bottom:.4rem;">ОБЯЗАТЕЛЬНЫЕ НАВЫКИ</p>
+      <div style="display:flex; flex-wrap:wrap; gap:.3rem;">
+        {% for s in vacancy.required_skills %}
+        <span class="badge badge-blue">{{ s }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div>
+      <p style="font-size:.8rem; color:#6b7280; margin-bottom:.4rem;">ВАЖНЫЕ НАВЫКИ</p>
+      <div style="display:flex; flex-wrap:wrap; gap:.3rem;">
+        {% for s in vacancy.important_skills %}
+        <span class="badge badge-blue">{{ s }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div>
+      <p style="font-size:.8rem; color:#6b7280; margin-bottom:.4rem;">ЖЕЛАТЕЛЬНЫЕ НАВЫКИ</p>
+      <div style="display:flex; flex-wrap:wrap; gap:.3rem;">
+        {% for s in vacancy.nice_to_have_skills %}
+        <span class="badge badge-blue" style="background:#f3f4f6; color:#374151;">{{ s }}</span>
+        {% endfor %}
+      </div>
+    </div>
+    <div>
+      <p style="font-size:.8rem; color:#6b7280; margin-bottom:.4rem;">ОПЫТ</p>
+      <p>от {{ vacancy.min_experience_years }} лет</p>
+    </div>
+  </div>
+
+  <div style="margin-top:1.2rem;">
+    <p style="font-size:.8rem; color:#6b7280; margin-bottom:.6rem;">ОБЯЗАННОСТИ</p>
+    <ul style="padding-left:1.2rem; line-height:1.8;">
+      {% for r in vacancy.responsibilities %}
+      <li>{{ r }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

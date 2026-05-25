@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Вакансии{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.2rem;">
+  <h1 style="font-size:1.4rem;">Вакансии</h1>
+  <a href="/vacancies/new" class="btn btn-primary">+ Новая вакансия</a>
+</div>
+
+{% if vacancies %}
+<div class="card" style="padding:0; overflow:hidden;">
+  <table>
+    <thead>
+      <tr>
+        <th>Название</th>
+        <th>Дата создания</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in vacancies %}
+      <tr>
+        <td><a href="/vacancies/{{ v.id }}">{{ v.title }}</a></td>
+        <td style="color:#6b7280; font-size:.9rem;">{{ v.created_at.strftime("%d.%m.%Y %H:%M") }}</td>
+        <td style="text-align:right; white-space:nowrap;">
+          <a href="/vacancies/{{ v.id }}/applications" class="btn btn-secondary" style="font-size:.82rem;">Отклики</a>
+          <form method="post" action="/vacancies/{{ v.id }}/delete" style="display:inline;"
+                onsubmit="return confirm('Удалить вакансию?')">
+            <button type="submit" class="btn btn-danger" style="font-size:.82rem;">Удалить</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card" style="text-align:center; color:#6b7280;">
+  <p>Вакансий пока нет. <a href="/vacancies/new">Создайте первую</a>.</p>
+</div>
+{% endif %}
+{% endblock %}
