@@ -1,0 +1,7 @@
+.env
+.venv
+__pycache__
+planning
+venv
+local_resume_texts
+.pytest_cache
